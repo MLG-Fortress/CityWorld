@@ -1,5 +1,9 @@
 package me.daddychurchill.CityWorld.Plugins;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 
@@ -41,17 +45,21 @@ public abstract class LootProvider extends Provider {
 		int count = maxCount > 0 ? odds.getRandomInt(maxCount) + 1 : 0;
 
 		// make room
-		ItemStack[] items = new ItemStack[count];
+		List<ItemStack> items = new ArrayList<>(count);
 
 		// populate
 		for (int i = 0; i < count; i++) {
-			ItemStack itemStack = new ItemStack(materials.getRandomMaterial(odds));
+			Material material = materials.getRandomItemMaterial(odds);
+			if (material == null)
+				continue;
+
+			ItemStack itemStack = new ItemStack(material);
 			itemStack.setAmount(itemStack.getMaxStackSize() == 1 ? 1 : odds.getRandomInt(maxStack) + 1);
-			items[i] = itemStack;
+			items.add(itemStack);
 		}
 
 		// all done
-		return items;
+		return items.toArray(new ItemStack[0]);
 	}
 
 }

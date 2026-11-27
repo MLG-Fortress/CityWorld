@@ -25,6 +25,7 @@ public class CityWorldGenerator extends ChunkGenerator implements CityWorldLog {
 
 	private final CityWorld plugin;
 	private World world;
+	private boolean worldInfoInitialized;
 	private long worldSeed;
 	private Odds connectionKeyGen;
 
@@ -206,10 +207,10 @@ public class CityWorldGenerator extends ChunkGenerator implements CityWorldLog {
 		return Arrays.asList((BlockPopulator) new CityWorldBlockPopulator(this));
 	}
 
-	public void initializeWorldInfo(World aWorld) {
+	public synchronized void initializeWorldInfo(World aWorld) {
 
 		// initialize the shaping logic
-		if (world == null) {
+		if (!worldInfoInitialized) {
 			world = aWorld;
 
 			spawnProvider = new SpawnProvider(this);
@@ -267,6 +268,7 @@ public class CityWorldGenerator extends ChunkGenerator implements CityWorldLog {
 			// get the connectionKeys
 			connectedKeyForPavedRoads = connectionKeyGen.getRandomLong();
 			connectedKeyForParks = connectionKeyGen.getRandomLong();
+			worldInfoInitialized = true;
 
 //			reportMessage("Plugins...");
 //			PluginManager pm = Bukkit.getServer().getPluginManager();
@@ -297,7 +299,7 @@ public class CityWorldGenerator extends ChunkGenerator implements CityWorldLog {
 
 		} catch (Exception e) {
 			reportException("ChunkPopulator FAILED", e);
-			return null;
+			return this.createChunkData(world);
 		}
 	}
 

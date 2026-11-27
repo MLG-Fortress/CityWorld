@@ -5,14 +5,13 @@ import java.util.List;
 
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.inventory.ItemStack;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
 
 public class MaterialList {
 
 	private final String listName;
-	private List<ItemStack> items;
+	private List<Material> items;
 
 	public MaterialList(String name) {
 		super();
@@ -35,19 +34,19 @@ public class MaterialList {
 	private void add(Material... materials) {
 		init(false);
 		for (Material material : materials) {
-			items.add(new ItemStack(material));
+			items.add(material);
 		}
 	}
 
 	private void add(Material material) {
 		init(false);
-		items.add(new ItemStack(material));
+		items.add(material);
 	}
 
 	public void remove(Material material) {
 		if (items != null)
 			for (int i = items.size() - 1; i >= 0; i--)
-				if (items.get(i).getType() == material)
+				if (items.get(i) == material)
 					items.remove(i);
 	}
 
@@ -63,21 +62,43 @@ public class MaterialList {
 		if (items == null || count() == 0)
 			return defaultMaterial;
 		else
-			return items.get(odds.getRandomInt(count())).getType();
+			return items.get(odds.getRandomInt(count()));
+	}
+
+	public Material getRandomItemMaterial(Odds odds) {
+		if (items == null)
+			return null;
+
+		int itemCount = 0;
+		for (Material material : items) {
+			if (material.isItem())
+				itemCount++;
+		}
+
+		if (itemCount == 0)
+			return null;
+
+		int selected = odds.getRandomInt(itemCount);
+		for (Material material : items) {
+			if (material.isItem() && selected-- == 0)
+				return material;
+		}
+
+		return null;
 	}
 
 	public Material getNthMaterial(int index, Material defaultMaterial) {
 		if (items == null || count() == 0 || index > count() - 1)
 			return defaultMaterial;
 		else
-			return items.get(index).getType();
+			return items.get(index);
 	}
 
 	public void write(CityWorldGenerator generator, ConfigurationSection section) {
 		List<String> names = new ArrayList<>();
 		if (items != null) {
-			for (ItemStack item : items) {
-				names.add(item.getType().name());
+			for (Material material : items) {
+				names.add(material.name());
 			}
 		}
 		section.set(listName, names);
